@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using RestSharp;
 using RestSharp.Authenticators;
 using System.Threading;
@@ -15,10 +16,21 @@ namespace MusicRecognitionProject.Services
 
             var request = new RestRequest("recognize", Method.Post);
             request.AddFile("file", path);
-            request.AddParameter("api_token", "e840d49e8764851dc760302fea25d42b");
+            request.AddParameter("api_token", GetApiToken());
             request.AddParameter("return", "apple_music,spotify,musicbrainz,deezer,napster");
 
             return client.ExecuteAsync(request, token.Token).Result;
+        }
+
+        // The AudD token is read from the environment so it never lands in the repository.
+        private static string GetApiToken()
+        {
+            var apiToken = Environment.GetEnvironmentVariable("AUDD_API_TOKEN");
+            if (string.IsNullOrWhiteSpace(apiToken))
+            {
+                throw new InvalidOperationException("Set the AUDD_API_TOKEN environment variable to your AudD API token (https://dashboard.audd.io).");
+            }
+            return apiToken;
         }
     }
 }
